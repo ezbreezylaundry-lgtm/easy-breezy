@@ -26,3 +26,71 @@ if(typeof document!=='undefined')document.addEventListener('click',event=>{
 },true);
 setInterval(refresh,250);addEventListener('DOMContentLoaded',refresh);
 })();
+
+// Easy Breezy: report outbound pickup clicks only, never a purchase or an order.
+(() => {
+  'use strict';
+  if (typeof window === 'undefined' || window.EB_STUDIO_DATA?.preview ||
+      !['easybreezylaundromat.com', 'www.easybreezylaundromat.com'].includes(location.hostname) ||
+      location.protocol !== 'https:' || location.pathname.startsWith('/preview/') ||
+      navigator.globalPrivacyControl === true || window.ebPickupAdsActive) return;
+
+  const id = 'AW-17934376917';
+  const destination = id + '/TR7VCPOdpdQdENW_4-dC';
+  window.ebPickupAdsActive = true;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  if (!document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.appendChild(script);
+    window.gtag('js', new Date());
+  }
+  window.gtag('config', id, {
+    allow_ad_personalization_signals: false,
+    allow_google_signals: false,
+    allow_enhanced_conversions: false
+  });
+
+  let lastClick = -Infinity;
+  document.addEventListener('click', event => {
+    if (!event.isTrusted || event.defaultPrevented || event.button !== 0 || event.altKey) return;
+    const a = event.target.closest?.('a[href]');
+    if (!a || a.hasAttribute('download')) return;
+    const url = new URL(a.href, location.href);
+    const header = url.origin === 'https://book.easybreezylaundromat.com' && url.pathname === '/';
+    const inline = url.origin === 'https://mylaundryorder.com' && url.pathname === '/' &&
+      url.searchParams.get('s') === '1727493825283x993178358425455600' &&
+      url.searchParams.get('page') === 'ZIP Check';
+    if (!header && !inline) return;
+
+    const modified = event.ctrlKey || event.metaKey || event.shiftKey;
+    const sameTab = !modified && (header || !a.target || a.target === '_self');
+    // The existing React header handler forces same-tab navigation even with target="_blank".
+    const now = performance.now();
+    if (now - lastClick < 800) return;
+    // Replace the old debug-only handler, keeping native new-tab navigation.
+    event.stopPropagation();
+    if (sameTab) event.preventDefault();
+    lastClick = now;
+    const options = { send_to: destination };
+    if (sameTab) {
+      // Always continue booking, including when the tag is blocked or slow.
+      let navigated = false;
+      const go = () => {
+        if (navigated) return;
+        navigated = true;
+        location.assign(url.href);
+      };
+      setTimeout(go, 700);
+      options.event_callback = go;
+      options.event_timeout = 650;
+    }
+    try {
+      window.gtag('event', 'conversion', options);
+    } catch {
+      options.event_callback?.();
+    }
+  }, true);
+})();
