@@ -235,3 +235,43 @@ main img, main video { max-width: 100%; }
  .eb-self-service .container.grid-2 { grid-template-columns: minmax(0,1fr) !important; }
  .eb-self-service .pricing-sidebar { width: 100%; max-width: 620px; margin-inline: auto; }
 }
+
+/* Reserve space for the pickup link in the existing fixed header. */
+.header .floating-cta-container { flex: 0 0 auto; margin-left: 12px; }
+.header .floating-cta-pill, .header .floating-cta-pill:hover {
+  position: static; animation: none; transform: none; padding: 0; border: 0;
+  width: auto; max-width: none; box-shadow: 0 3px 8px #1a365d1a;
+}
+.header .floating-cta-pill-link {
+  min-height: 48px; padding: 10px 16px; justify-content: center; border-radius: 40px;
+}
+.header .floating-cta-pill-link:focus-visible { outline: 3px solid #1a365d; outline-offset: 3px; }
+.header .floating-cta-pill-link:hover { background: #ffd740; color: #102844; }
+.header .cta-pill-icon { display: flex; margin-right: 7px; }
+.header .cta-pill-icon svg { width: 21px; height: 21px; }
+.header .cta-pill-text { font-size: 15px; line-height: 1.15; font-weight: 800; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+@media (min-width: 1280px) {
+  .header .header-identity-content { max-width: min(100% - 48px, 1360px); }
+  .header .header-contact-info { margin-right: 0; }
+  .header .info-item { padding-inline: 10px; }
+  .header .logo-img { height: 76px; }
+}
+@media (max-width: 1279px) {
+  .header .floating-cta-container { margin-left: auto; }
+}
+@media (max-width: 560px) {
+  .header .header-identity-content { padding-inline: 12px; gap: 8px; min-height: 76px; }
+  .header .logo { flex: 0 1 238px; }
+  .header .logo-img { width: 100%; height: auto; }
+  .header .floating-cta-pill-link { padding: 7px 14px; }
+  .header .cta-pill-text { font-size: 14px; white-space: normal; max-width: 68px; text-align: center; }
+  .header .cta-pill-icon { display: none; }
+  .hero-left > div { max-width: 100%; }
+  .hero-left form input { min-width: 0; width: 100%; }
+}
+@media (max-width: 900px) {
+  main .section > div:has(.hs-form[aria-label="Job Application Form"]) { grid-template-columns: minmax(0, 1fr) !important; }
+}
+@media (max-width: 560px) {
+  .hs-form[aria-label="Job Application Form"] > div { grid-template-columns: minmax(0, 1fr) !important; }
+}
